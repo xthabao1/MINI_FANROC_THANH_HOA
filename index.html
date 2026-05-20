@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MINI FANROC — Hệ Thống Tính Điểm</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Lexend+Deca:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+
+  <div id="logo-container">
+    <div class="scanline"></div>
+    <canvas id="logoCanvas"></canvas>
+  </div>
+
+  <div id="app" class="app-container">
+
+    <header class="site-header">
+      <div class="header-left">
+        <div class="logo-mark">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="20" r="19" stroke="url(#hGrad)" stroke-width="2" />
+            <path d="M8 26 Q14 14 20 22 Q26 30 32 14" stroke="#00d4ff" stroke-width="2.5" fill="none"
+              stroke-linecap="round" />
+            <defs>
+              <linearGradient id="hGrad" x1="0" y1="0" x2="40" y2="40">
+                <stop offset="0%" stop-color="#00d4ff" />
+                <stop offset="100%" stop-color="#22c55e" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="site-title">MINI FANROC</h1>
+          <p class="site-subtitle" data-vi="Hệ Thống Tính Điểm" data-en="Scoring System">Hệ Thống Tính Điểm</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="lang-toggle" id="langToggle" onclick="toggleLang()">
+          <span class="lang-icon">🌐</span>
+          <span id="langLabel">EN</span>
+        </button>
+        <button class="btn btn-ghost" onclick="showSection('history')">
+          <span class="btn-icon">📋</span>
+          <span data-vi="Lịch Sử" data-en="History">Lịch Sử</span>
+        </button>
+        <button class="btn btn-primary" onclick="showSection('match')">
+          <span class="btn-icon">⚡</span>
+          <span data-vi="Trận Mới" data-en="New Match">Trận Mới</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tab-nav">
+      <button class="tab-btn active" id="tab-match" onclick="showSection('match')" data-vi="🏟 Tính Điểm"
+        data-en="🏟 Score">🏟 Tính Điểm</button>
+      <button class="tab-btn" id="tab-history" onclick="showSection('history')" data-vi="📋 Lịch Sử"
+        data-en="📋 History">📋 Lịch Sử</button>
+      <button class="tab-btn" id="tab-standings" onclick="showSection('standings')" data-vi="🏆 Bảng Xếp Hạng"
+        data-en="🏆 Standings">🏆 Bảng Xếp Hạng</button>
+      <button class="tab-btn" id="tab-rules" onclick="showSection('rules')" data-vi="📖 Luật Thi Đấu"
+        data-en="📖 Rules">📖 Luật Thi Đấu</button>
+    </nav>
+
+    <section id="section-match" class="section active">
+      <div class="match-setup-bar">
+        <div class="setup-field">
+          <label data-vi="Vòng đấu" data-en="Round">Vòng đấu</label>
+          <input type="text" id="matchRound" placeholder="VD: Vòng loại 1" class="setup-input" />
+        </div>
+        <div class="setup-field">
+          <label data-vi="Ngày thi đấu" data-en="Match Date">Ngày thi đấu</label>
+          <input type="date" id="matchDate" class="setup-input" />
+        </div>
+        <div class="setup-field">
+          <label data-vi="Trạng thái" data-en="Status">Trạng thái</label>
+          <select id="matchStatus" class="setup-input">
+            <option value="ongoing" data-vi="Đang diễn ra" data-en="Ongoing">Đang diễn ra</option>
+            <option value="finished" data-vi="Kết thúc" data-en="Finished">Kết thúc</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="timer-section">
+        <div class="timer-display" id="timerDisplay">3:00</div>
+        <div class="phase-badge" id="phaseBadge">
+          <span class="phase-dot"></span>
+          <span id="phaseLabel" data-vi="Chuẩn bị" data-en="Ready">Chuẩn bị</span>
+        </div>
+        <div class="timer-controls">
+          <button class="btn btn-success btn-lg" id="timerStartBtn" onclick="timerAction()">
+            <span class="btn-icon">▶</span>
+            <span id="timerBtnLabel" data-vi="Bắt Đầu" data-en="Start">Bắt Đầu</span>
+          </button>
+          <button class="btn btn-ghost btn-lg" onclick="resetTimer()">
+            <span class="btn-icon">↺</span>
+            <span data-vi="Reset" data-en="Reset">Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="alliances-grid">
+
+        <div class="alliance-card alliance-blue" id="blueCard">
+          <div class="alliance-header">
+            <div class="alliance-badge blue-badge">
+              <span class="alliance-icon">🔵</span>
+              <span data-vi="Liên Minh Xanh" data-en="Blue Alliance">Liên Minh Xanh</span>
+            </div>
+            <div class="alliance-total" id="blueTotalDisplay">0</div>
+          </div>
+          <div class="team-inputs">
+            <div class="input-row">
+              <label data-vi="Tên đội" data-en="Team name">Tên đội</label>
+              <input type="text" id="blueTeam1" placeholder="Đội 1" class="team-input" />
+            </div>
+            <div class="input-row">
+              <label data-vi="Tên đội 2 (liên minh)" data-en="Team 2 (alliance)">Tên đội 2</label>
+              <input type="text" id="blueTeam2" placeholder="Đội 2" class="team-input" />
+            </div>
+          </div>
+
+          <div class="score-section">
+            <h3 class="score-section-title">
+              <span class="phase-tag p1">GĐ1</span>
+              <span data-vi="Ứng Phó & Gia Tăng (0-150s)" data-en="Response & Escalation (0-150s)">Ứng Phó & Gia Tăng
+                (0-150s)</span>
+            </h3>
+            <div class="score-item">
+              <div class="score-label"><span class="item-icon">🍶</span><span data-vi="Chai nhựa (5đ/chai)"
+                  data-en="Plastic bottles (5pts each)">Chai nhựa (5đ/chai)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn" onclick="adjust('blue','bottles',-1)">−</button>
+                <span class="counter-val" id="blue-bottles">0</span>
+                <button class="counter-btn" onclick="adjust('blue','bottles',1)">+</button>
+              </div>
+              <div class="score-pts" id="blue-bottles-pts">0đ</div>
+            </div>
+            <div class="score-item">
+              <div class="score-label"><span class="item-icon">📦</span><span data-vi="Khối xốp (8đ/khối)"
+                  data-en="Foam blocks (8pts each)">Khối xốp (8đ/khối)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn" onclick="adjust('blue','foam',-1)">−</button>
+                <span class="counter-val" id="blue-foam">0</span>
+                <button class="counter-btn" onclick="adjust('blue','foam',1)">+</button>
+              </div>
+              <div class="score-pts" id="blue-foam-pts">0đ</div>
+            </div>
+            <div class="score-item highlight-item">
+              <div class="score-label"><span class="item-icon">⚡</span><span data-vi="Banh phản ứng (20đ + hạ mực nước)"
+                  data-en="Neutralizer (20pts + water drop)">Banh phản ứng (20đ)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn" onclick="adjust('blue','neutralizer',-1)">−</button>
+                <span class="counter-val" id="blue-neutralizer">0</span>
+                <button class="counter-btn" onclick="adjust('blue','neutralizer',1)">+</button>
+              </div>
+              <div class="score-pts" id="blue-neutralizer-pts">0đ</div>
+            </div>
+          </div>
+
+          <div class="score-section endgame-section">
+            <h3 class="score-section-title">
+              <span class="phase-tag p3">GĐ3</span>
+              <span data-vi="End-game: Gia Cố Đê (150-180s)" data-en="End-game: Sandbagging (150-180s)">End-game: Gia Cố
+                Đê (150-180s)</span>
+            </h3>
+            <div class="score-item">
+              <div class="score-label"><span class="item-icon">🎒</span><span data-vi="Bao cát xếp (15đ/bao)"
+                  data-en="Sandbags placed (15pts each)">Bao cát (15đ/bao)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn" onclick="adjust('blue','sandbags',-1)">−</button>
+                <span class="counter-val" id="blue-sandbags">0</span>
+                <button class="counter-btn" onclick="adjust('blue','sandbags',1)">+</button>
+              </div>
+              <div class="score-pts" id="blue-sandbags-pts">0đ</div>
+            </div>
+            <div class="score-item highlight-item">
+              <div class="score-label"><span class="item-icon">🏗</span><span
+                  data-vi="Bao cát xếp chồng +10đ/bao từ tầng 2" data-en="Stacked sandbags +10pts from layer 2">Xếp
+                  chồng (+10đ/bao từ tầng 2)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn" onclick="adjust('blue','stacked',-1)">−</button>
+                <span class="counter-val" id="blue-stacked">0</span>
+                <button class="counter-btn" onclick="adjust('blue','stacked',1)">+</button>
+              </div>
+              <div class="score-pts" id="blue-stacked-pts">0đ</div>
+            </div>
+            <div class="trigger-status" id="blue-trigger-status">
+              <span class="trigger-icon">🔓</span>
+              <span data-vi="Nút Hồi Sinh: Chưa kích hoạt" data-en="Resurrection Trigger: Inactive">Nút Hồi Sinh: Chưa
+                kích hoạt</span>
+            </div>
+          </div>
+
+          <div class="score-section multiplier-section">
+            <h3 class="score-section-title" data-vi="🎯 Hệ Số Nhân" data-en="🎯 Multipliers">🎯 Hệ Số Nhân</h3>
+            <div class="toggle-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="blue-coopertition" onchange="recalc()" />
+                <span class="toggle-slider"></span>
+                <span data-vi="Hợp tác (×1.5)" data-en="Coopertition (×1.5)">Hợp tác (×1.5)</span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="blue-flood-emergency" onchange="recalc()" />
+                <span class="toggle-slider"></span>
+                <span data-vi="Khẩn cấp lũ (×2.0)" data-en="Flood Emergency (×2.0)">Khẩn cấp lũ (×2.0)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="score-section penalty-section">
+            <h3 class="score-section-title" data-vi="⚠️ Vi Phạm" data-en="⚠️ Penalties">⚠️ Vi Phạm</h3>
+            <div class="score-item">
+              <div class="score-label"><span class="item-icon">🟡</span><span data-vi="Thẻ vàng (−5đ)"
+                  data-en="Yellow cards (−5pts)">Thẻ vàng (−5đ)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn red-btn" onclick="adjust('blue','yellow',-1)">−</button>
+                <span class="counter-val" id="blue-yellow">0</span>
+                <button class="counter-btn red-btn" onclick="adjust('blue','yellow',1)">+</button>
+              </div>
+              <div class="score-pts penalty-pts" id="blue-yellow-pts">0đ</div>
+            </div>
+            <div class="score-item">
+              <div class="score-label"><span class="item-icon">🔴</span><span data-vi="Vi phạm vùng cấm (−15đ)"
+                  data-en="Zone violations (−15pts)">Vi phạm vùng cấm (−15đ)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn red-btn" onclick="adjust('blue','zone',-1)">−</button>
+                <span class="counter-val" id="blue-zone">0</span>
+                <button class="counter-btn red-btn" onclick="adjust('blue','zone',1)">+</button>
+              </div>
+              <div class="score-pts penalty-pts" id="blue-zone-pts">0đ</div>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="blue-dq" onchange="recalc()" />
+                <span class="toggle-slider red-toggle"></span>
+                <span data-vi="Truất quyền thi đấu (DQ)" data-en="Disqualified (DQ)">DQ — Truất quyền</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="score-section rp-section">
+            <h3 class="score-section-title" data-vi="🏅 Ranking Points (RP)" data-en="🏅 Ranking Points (RP)">🏅 Ranking
+              Points</h3>
+            <div class="rp-auto" id="blue-rp-display">0 RP</div>
+            <div class="rp-detail" id="blue-rp-detail"></div>
+          </div>
+          <div class="alliance-total-bar">
+            <div class="total-label" data-vi="TỔNG ĐIỂM" data-en="TOTAL SCORE">TỔNG ĐIỂM</div>
+            <div class="total-score" id="blueTotalScore">0</div>
+          </div>
+        </div>
+
+        <div class="vs-divider">
+          <div class="vs-circle">VS</div>
+          <div class="flood-meter">
+            <div class="flood-label" data-vi="Mực Nước Lũ" data-en="Flood Level">Mực Nước Lũ</div>
+            <div class="flood-track">
+              <div class="flood-level" id="floodLevel"></div>
+              <div class="flood-markers">
+                <span class="flood-mark red-mark" data-vi="Báo Động" data-en="Alert">Báo Động</span>
+                <span class="flood-mark orange-mark" data-vi="Mốc 2" data-en="Level 2">Mốc 2</span>
+                <span class="flood-mark yellow-mark" data-vi="Mốc 1" data-en="Level 1">Mốc 1</span>
+                <span class="flood-mark green-mark" data-vi="An Toàn" data-en="Safe">An Toàn</span>
+              </div>
+            </div>
+            <div class="flood-controls">
+              <button class="counter-btn" onclick="adjustFlood(-1)">▼</button>
+              <span class="counter-val" id="floodValue">0</span>
+              <button class="counter-btn" onclick="adjustFlood(1)">▲</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="alliance-card alliance-red" id="redCard">
+          <div class="alliance-header">
+            <div class="alliance-badge red-badge">
+              <span class="alliance-icon">🔴</span>
+              <span data-vi="Liên Minh Đỏ" data-en="Red Alliance">Liên Minh Đỏ</span>
+            </div>
+            <div class="alliance-total" id="redTotalDisplay">0</div>
+          </div>
+          <div class="team-inputs">
+            <div class="input-row">
+              <label data-vi="Tên đội" data-en="Team name">Tên đội</label>
+              <input type="text" id="redTeam1" placeholder="Đội 3" class="team-input" />
+            </div>
+            <div class="input-row">
+              <label data-vi="Tên đội 2 (liên minh)" data-en="Team 2 (alliance)">Tên đội 2</label>
+              <input type="text" id="redTeam2" placeholder="Đội 4" class="team-input" />
+            </div>
+          </div>
+
+          <div class="score-section">
+            <h3 class="score-section-title">
+              <span class="phase-tag p1">GĐ1</span>
+              <span data-vi="Ứng Phó & Gia Tăng (0-150s)" data-en="Response & Escalation (0-150s)">Ứng Phó & Gia Tăng
+                (0-150s)</span>
+            </h3>
+            <div class="score-item">
+              <div class="score-label"><span class="item-icon">🍶</span><span data-vi="Chai nhựa (5đ/chai)"
+                  data-en="Plastic bottles (5pts each)">Chai nhựa (5đ/chai)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn" onclick="adjust('red','bottles',-1)">−</button>
+                <span class="counter-val" id="red-bottles">0</span>
+                <button class="counter-btn" onclick="adjust('red','bottles',1)">+</button>
+              </div>
+              <div class="score-pts" id="red-bottles-pts">0đ</div>
+            </div>
+            <div class="score-item">
+              <div class="score-label"><span class="item-icon">📦</span><span data-vi="Khối xốp (8đ/khối)"
+                  data-en="Foam blocks (8pts each)">Khối xốp (8đ/khối)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn" onclick="adjust('red','foam',-1)">−</button>
+                <span class="counter-val" id="red-foam">0</span>
+                <button class="counter-btn" onclick="adjust('red','foam',1)">+</button>
+              </div>
+              <div class="score-pts" id="red-foam-pts">0đ</div>
+            </div>
+            <div class="score-item highlight-item">
+              <div class="score-label"><span class="item-icon">⚡</span><span data-vi="Banh phản ứng (20đ)"
+                  data-en="Neutralizer (20pts)">Banh phản ứng (20đ)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn" onclick="adjust('red','neutralizer',-1)">−</button>
+                <span class="counter-val" id="red-neutralizer">0</span>
+                <button class="counter-btn" onclick="adjust('red','neutralizer',1)">+</button>
+              </div>
+              <div class="score-pts" id="red-neutralizer-pts">0đ</div>
+            </div>
+          </div>
+
+          <div class="score-section endgame-section">
+            <h3 class="score-section-title">
+              <span class="phase-tag p3">GĐ3</span>
+              <span data-vi="End-game: Gia Cố Đê (150-180s)" data-en="End-game: Sandbagging (150-180s)">End-game: Gia Cố
+                Đê (150-180s)</span>
+            </h3>
+            <div class="score-item">
+              <div class="score-label"><span class="item-icon">🎒</span><span data-vi="Bao cát (15đ/bao)"
+                  data-en="Sandbags (15pts each)">Bao cát (15đ/bao)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn" onclick="adjust('red','sandbags',-1)">−</button>
+                <span class="counter-val" id="red-sandbags">0</span>
+                <button class="counter-btn" onclick="adjust('red','sandbags',1)">+</button>
+              </div>
+              <div class="score-pts" id="red-sandbags-pts">0đ</div>
+            </div>
+            <div class="score-item highlight-item">
+              <div class="score-label"><span class="item-icon">🏗</span><span data-vi="Xếp chồng (+10đ/bao từ tầng 2)"
+                  data-en="Stacked (+10pts from layer 2)">Xếp chồng (+10đ/bao từ tầng 2)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn" onclick="adjust('red','stacked',-1)">−</button>
+                <span class="counter-val" id="red-stacked">0</span>
+                <button class="counter-btn" onclick="adjust('red','stacked',1)">+</button>
+              </div>
+              <div class="score-pts" id="red-stacked-pts">0đ</div>
+            </div>
+            <div class="trigger-status" id="red-trigger-status">
+              <span class="trigger-icon">🔓</span>
+              <span data-vi="Nút Hồi Sinh: Chưa kích hoạt" data-en="Resurrection Trigger: Inactive">Nút Hồi Sinh: Chưa
+                kích hoạt</span>
+            </div>
+          </div>
+
+          <div class="score-section multiplier-section">
+            <h3 class="score-section-title" data-vi="🎯 Hệ Số Nhân" data-en="🎯 Multipliers">🎯 Hệ Số Nhân</h3>
+            <div class="toggle-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="red-coopertition" onchange="recalc()" />
+                <span class="toggle-slider"></span>
+                <span data-vi="Hợp tác (×1.5)" data-en="Coopertition (×1.5)">Hợp tác (×1.5)</span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="red-flood-emergency" onchange="recalc()" />
+                <span class="toggle-slider"></span>
+                <span data-vi="Khẩn cấp (×2.0)" data-en="Emergency (×2.0)">Khẩn cấp (×2.0)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="score-section penalty-section">
+            <h3 class="score-section-title" data-vi="⚠️ Vi Phạm" data-en="⚠️ Penalties">⚠️ Vi Phạm</h3>
+            <div class="score-item">
+              <div class="score-label"><span class="item-icon">🟡</span><span data-vi="Thẻ vàng (−5đ)"
+                  data-en="Yellow cards (−5pts)">Thẻ vàng (−5đ)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn red-btn" onclick="adjust('red','yellow',-1)">−</button>
+                <span class="counter-val" id="red-yellow">0</span>
+                <button class="counter-btn red-btn" onclick="adjust('red','yellow',1)">+</button>
+              </div>
+              <div class="score-pts penalty-pts" id="red-yellow-pts">0đ</div>
+            </div>
+            <div class="score-item">
+              <div class="score-label"><span class="item-icon">🔴</span><span data-vi="Vi phạm vùng cấm (−15đ)"
+                  data-en="Zone violations (−15pts)">Vi phạm vùng cấm (−15đ)</span></div>
+              <div class="counter-control">
+                <button class="counter-btn red-btn" onclick="adjust('red','zone',-1)">−</button>
+                <span class="counter-val" id="red-zone">0</span>
+                <button class="counter-btn red-btn" onclick="adjust('red','zone',1)">+</button>
+              </div>
+              <div class="score-pts penalty-pts" id="red-zone-pts">0đ</div>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="red-dq" onchange="recalc()" />
+                <span class="toggle-slider red-toggle"></span>
+                <span data-vi="Truất quyền thi đấu (DQ)" data-en="Disqualified (DQ)">DQ — Truất quyền</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="score-section rp-section">
+            <h3 class="score-section-title" data-vi="🏅 Ranking Points (RP)" data-en="🏅 Ranking Points (RP)">🏅 Ranking
+              Points</h3>
+            <div class="rp-auto" id="red-rp-display">0 RP</div>
+            <div class="rp-detail" id="red-rp-detail"></div>
+          </div>
+          <div class="alliance-total-bar">
+            <div class="total-label" data-vi="TỔNG ĐIỂM" data-en="TOTAL SCORE">TỔNG ĐIỂM</div>
+            <div class="total-score" id="redTotalScore">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-banner" id="resultBanner" style="display:none">
+        <div class="result-content">
+          <div class="result-trophy">🏆</div>
+          <div class="result-text" id="resultText"></div>
+          <div class="result-scores" id="resultScores"></div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-outline" onclick="resetMatch()">
+          <span class="btn-icon">🔄</span>
+          <span data-vi="Reset Trận" data-en="Reset Match">Reset Trận</span>
+        </button>
+        <button class="btn btn-success" onclick="saveMatch()">
+          <span class="btn-icon">💾</span>
+          <span data-vi="Lưu Kết Quả" data-en="Save Result">Lưu Kết Quả</span>
+        </button>
+        <button class="btn btn-primary" onclick="exportPDF()">
+          <span class="btn-icon">📄</span>
+          <span data-vi="Xuất PDF" data-en="Export PDF">Xuất PDF</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="section-history" class="section">
+      <div class="section-header">
+        <h2 data-vi="📋 Lịch Sử Thi Đấu" data-en="📋 Match History">📋 Lịch Sử Thi Đấu</h2>
+        <div class="header-actions">
+          <button class="btn btn-outline" onclick="exportAllPDF()">
+            <span class="btn-icon">📄</span>
+            <span data-vi="Xuất Tất Cả PDF" data-en="Export All PDF">Xuất Tất Cả PDF</span>
+          </button>
+          <button class="btn btn-danger" onclick="clearHistory()">
+            <span class="btn-icon">🗑</span>
+            <span data-vi="Xóa Lịch Sử" data-en="Clear History">Xóa Lịch Sử</span>
+          </button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list">
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <p data-vi="Chưa có trận đấu nào được lưu" data-en="No matches saved yet">Chưa có trận đấu nào được lưu</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="section-standings" class="section">
+      <div class="section-header">
+        <h2 data-vi="🏆 Bảng Xếp Hạng" data-en="🏆 Team Standings">🏆 Bảng Xếp Hạng</h2>
+        <button class="btn btn-outline" onclick="exportStandingsPDF()">
+          <span class="btn-icon">📄</span>
+          <span data-vi="Xuất PDF" data-en="Export PDF">Xuất PDF</span>
+        </button>
+      </div>
+      <div id="standingsTable" class="standings-wrapper"></div>
+    </section>
+
+    <section id="section-rules" class="section">
+      <div class="section-header">
+        <h2 data-vi="📖 Tóm Tắt Luật Thi Đấu" data-en="📖 Rules Summary">📖 Tóm Tắt Luật Thi Đấu</h2>
+      </div>
+      <div class="rules-grid" id="rulesGrid"></div>
+    </section>
+
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div id="confirmModal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">
+          <span data-vi="Hủy" data-en="Cancel">Hủy</span>
+        </button>
+        <button class="btn btn-danger" id="modalConfirmBtn">
+          <span data-vi="Xác nhận" data-en="Confirm">Xác nhận</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
